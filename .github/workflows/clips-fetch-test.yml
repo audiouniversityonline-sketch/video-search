@@ -1,0 +1,46 @@
+name: Clips caption fetch test
+on:
+  push:
+    branches: [claude/clips-fetch-test]
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -U yt-dlp youtube-transcript-api
+      - name: List clips channel and fetch three caption tracks
+        run: |
+          mkdir -p test-out
+          set +e
+          yt-dlp --flat-playlist --print "%(id)s|%(title)s|%(duration)s|%(upload_date)s" \
+            "https://www.youtube.com/channel/UCOpFuLoOxCdd69LaiPVndmQ/videos" > test-out/list-videos.txt 2> test-out/list-videos.err
+          yt-dlp --flat-playlist --print "%(id)s|%(title)s|%(duration)s|%(upload_date)s" \
+            "https://www.youtube.com/channel/UCOpFuLoOxCdd69LaiPVndmQ/shorts" > test-out/list-shorts.txt 2> test-out/list-shorts.err
+          wc -l test-out/list-*.txt > test-out/counts.txt
+          for id in uW1eAJ1OpCY b6oktSFuXNI; do
+            yt-dlp --skip-download --write-auto-subs --write-subs --sub-langs "en.*" --sub-format json3 \
+              -o "test-out/%(id)s.%(ext)s" "https://youtu.be/$id" > test-out/ytdlp-$id.log 2>&1
+            python3 -c "
+          from youtube_transcript_api import YouTubeTranscriptApi
+          try:
+              t = YouTubeTranscriptApi().fetch('$id', languages=['en'])
+              print('OK', len(list(t)))
+          except Exception as e:
+              print('FAIL', type(e).__name__, str(e)[:300])
+          " > test-out/yta-$id.txt 2>&1
+          done
+          ls -la test-out > test-out/ls.txt
+          true
+      - name: Commit results to this branch
+        run: |
+          git config user.name "AU Cloud Automation"
+          git config user.email "automation@audiouniversityonline.com"
+          git add test-out
+          git commit -m "clips fetch test results" || true
+          git push origin HEAD:claude/clips-fetch-test
