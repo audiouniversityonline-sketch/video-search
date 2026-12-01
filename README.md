@@ -9,6 +9,8 @@ Embedded in Circle with `circle-embed-snippet.html` (Custom HTML block).
 - `index.html`: the page. Search runs in the browser; no server and no API calls.
 - `data.json`: one record per video: id, title, date, duration, views, summary, topic tags, gear/brands, key moments `[seconds, description]`.
 - `syn.json`: caption misspelling map (variant to canonical) so "Newman" finds Neumann.
+- `clips.json`: one record per video or Short on the Clips channel (@audiouniversityclips): id, title, length, date when known, Short flag. Shown in their own "Short clips" box so a clip never duplicates the full video it came from.
+- `clips_tr.json`: clip transcripts in the same form as `transcripts.json`. Empty until clip captions are added.
 - `build_data.py`: rebuilds `data.json` and `syn.json` from the index sheet export and the caption glossary.
 
 ## Where the data comes from
@@ -29,3 +31,14 @@ Links back up 2 seconds from each caption line so a clip starts cleanly. Caption
     python3 tools/build_data.py sheet.json
 
 where `sheet.json` is the sheet's values (A1:O, header row first). `syn.json` only changes when the caption glossary is passed as a second argument.
+
+## Clips
+
+`clips.json` is updated every Monday by `.github/workflows/update-clips.yml`, which runs `tools/update_clips.py` (yt-dlp lists the channel's Videos and Shorts tabs; the RSS feed adds exact dates for the newest uploads). It can also be run by hand from the Actions tab.
+
+Clip search uses titles until transcripts are added. GitHub's machines can list the channel but YouTube blocks them from reading captions, so clip transcripts come from vidIQ (or any other source) as `.md` files in the same format as the main library (`video_id:` front matter, `[m:ss]` caption lines). Then:
+
+    python3 tools/build_transcripts.py --clips --missing     # clip ids that still need a transcript
+    python3 tools/build_transcripts.py --clips CLIP_TRANSCRIPT_DIR
+
+and commit `clips_tr.json`.

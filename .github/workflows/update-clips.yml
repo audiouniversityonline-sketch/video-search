@@ -1,0 +1,44 @@
+name: Update clips
+
+# Weekly: list the Clips channel (@audiouniversityclips) and add any new clips to
+# clips.json so Video Finder's "Short clips" box picks them up. Lists titles and
+# lengths only. GitHub's machines can list the channel, but YouTube blocks them
+# from reading captions, so clip transcripts (clips_tr.json) are added separately
+# with tools/build_transcripts.py --clips.
+
+on:
+  schedule:
+    - cron: '17 14 * * 1'  # Mondays 14:17 UTC (8:17 AM Central)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -U yt-dlp
+      - name: Update clips.json
+        run: python3 tools/update_clips.py
+      - name: Commit and redeploy if anything changed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet -- clips.json; then
+            echo "No new clips."
+            exit 0
+          fi
+          git config user.name "AU Cloud Automation"
+          git config user.email "automation@audiouniversityonline.com"
+          git add clips.json
+          git commit -m "Update clips from the Clips channel"
+          git push origin HEAD:main
+          # Pushes made by this workflow's token may not start a Pages build on their own.
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" >/dev/null || echo "Pages build request failed; the next push will redeploy."
