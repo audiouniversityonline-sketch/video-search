@@ -1,0 +1,3 @@
+   99 test-out/list-shorts.txt
+  218 test-out/list-videos.txt
+  317 total

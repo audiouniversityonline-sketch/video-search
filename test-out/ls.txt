@@ -1,0 +1,13 @@
+total 52
+drwxr-xr-x 2 runner runner  4096 Dec  1 01:04 .
+drwxr-xr-x 7 runner runner  4096 Dec  1 01:04 ..
+-rw-r--r-- 1 runner runner    74 Dec  1 01:04 counts.txt
+-rw-r--r-- 1 runner runner     0 Dec  1 01:04 list-shorts.err
+-rw-r--r-- 1 runner runner  6439 Dec  1 01:04 list-shorts.txt
+-rw-r--r-- 1 runner runner     0 Dec  1 01:04 list-videos.err
+-rw-r--r-- 1 runner runner 14791 Dec  1 01:04 list-videos.txt
+-rw-r--r-- 1 runner runner     0 Dec  1 01:04 ls.txt
+-rw-r--r-- 1 runner runner   321 Dec  1 01:04 yta-b6oktSFuXNI.txt
+-rw-r--r-- 1 runner runner   321 Dec  1 01:04 yta-uW1eAJ1OpCY.txt
+-rw-r--r-- 1 runner runner  1060 Dec  1 01:04 ytdlp-b6oktSFuXNI.log
+-rw-r--r-- 1 runner runner  1060 Dec  1 01:04 ytdlp-uW1eAJ1OpCY.log
