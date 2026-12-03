@@ -75,13 +75,17 @@ select{height:44px;border-radius:10px;border:1px solid var(--line);background:va
 .mem .crs{font-size:13px;color:var(--sub)}
 .mem .ln{font-weight:800;font-size:18px;line-height:1.25;margin:2px 0}
 .mem .at{font-size:14px;color:var(--sub)}
+.clp{border-color:var(--line);background:var(--bg)}
+.clp h3{color:var(--ink)}
+.clp .pi{flex:none;color:var(--acc-ink)}
+.clp .at b{font-weight:500;color:var(--ink)}
 .sugg{background:none;border:0;padding:0;font:inherit;color:var(--acc-ink);text-decoration:underline;cursor:pointer}
 .more.all{display:block;margin:8px auto 0;border:1px solid var(--line);border-radius:999px;padding:8px 20px}
 .more{background:none;border:0;color:var(--acc-ink);font:500 15px Jost,sans-serif;padding:8px 0;cursor:pointer;min-height:44px}
 mark{background:light-dark(#b9ffdc,#0f4a2d);color:inherit;border-radius:3px;padding:0 2px}
 .empty{padding:28px;border:1px dashed var(--line);border-radius:16px;color:var(--sub)}
 .foot{margin-top:28px;padding:18px;border-radius:16px;border:1px dashed var(--line);font-size:15px;color:var(--sub)}
-@media(max-width:600px){.card{grid-template-columns:minmax(0,1fr)}.thumb{width:100%}.mem a.les{grid-template-columns:128px minmax(0,1fr);gap:12px}.mem .ln{font-size:16px}.mem .badge{right:4px;bottom:4px;padding:4px;gap:0}.mem .badge .bt{display:none}}
+@media(max-width:600px){.card{grid-template-columns:minmax(0,1fr)}.clp .ln{font-size:16px}.thumb{width:100%}.mem a.les{grid-template-columns:128px minmax(0,1fr);gap:12px}.mem .ln{font-size:16px}.mem .badge{right:4px;bottom:4px;padding:4px;gap:0}.mem .badge .bt{display:none}}
 @media(prefers-reduced-motion:no-preference){.card{animation:in .25s ease-out both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 </style>
 </head>
@@ -235,7 +239,7 @@ window.addEventListener('pagehide',flushLog);
 setInterval(flushLog,60000);
 let VOCAB=new Map();
 function addVocab(text,w){for(const t of text.toLowerCase().split(/[^a-z0-9'+\-]+/))if(t.length>2&&!/^\d+$/.test(t))VOCAB.set(t,(VOCAB.get(t)||0)+w)}
-function buildVocab(){VOCAB=new Map();DATA.forEach(v=>addVocab(v._all,3));for(const k in SYN)if(!k.includes(' '))VOCAB.set(k,(VOCAB.get(SYN[k])||1));for(const id in TR)for(const l of TR[id])addVocab(l[1],1)}
+function buildVocab(){VOCAB=new Map();DATA.forEach(v=>addVocab(v._all,3));for(const k in SYN)if(!k.includes(' '))VOCAB.set(k,(VOCAB.get(SYN[k])||1));for(const id in TR)for(const l of TR[id])addVocab(l[1],1);CLIPS.forEach(c=>addVocab(c._t,1))}
 function dist(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let pp=null,prev=Array.from({length:b.length+1},(_,i)=>i);
   for(let i=1;i<=a.length;i++){const cur=[i];let lo=i;for(let j=1;j<=b.length;j++){let c=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
     if(pp&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c=Math.min(c,pp[j-2]+1);cur[j]=c;lo=Math.min(lo,c)}if(lo>max)return max+1;pp=prev;prev=cur}return prev[b.length]}
@@ -263,7 +267,7 @@ function run(){
   const so=$('sort').value;
   list.sort(so==='new'?(a,b)=>b.v.d.localeCompare(a.v.d):so==='views'?(a,b)=>b.v.v-a.v.v:(a,b)=>b.s-a.s);
   const total=list.length;list=list.slice(0,shown);
-  const mb=q.list.length?memberBlock(raw):'';
+  const mb=q.list.length?memberBlock(raw)+clipBlock(raw,q):'';
   $('res').innerHTML=list.length?list.map((x,i)=>(i===Math.min(3,list.length)-1&&mb?card(x.v,q,openSet.has(x.v.id))+mb:card(x.v,q,openSet.has(x.v.id)))).join('')+(total>shown?`<button class="more all" id="moreres">Show ${Math.min(25,total-shown)} more videos (${total-shown} left)</button>`:''):mb+`<div class="empty">No videos match “${esc(raw)}” yet. Try a broader word, like “monitor” instead of “wedge mix”, or pick a popular topic above.<div style="margin-top:12px"><button type="button" class="more" id="request">Request a video on this topic</button></div></div>`;
 }
 
@@ -294,6 +298,52 @@ $('pl').addEventListener('click',e=>{if(e.target.id==='pl')closePl()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('pl').classList.contains('on'))closePl()});
 $('plmo').addEventListener('click',e=>{const a=e.target.closest('a[data-sec]');if(!a)return;e.preventDefault();const sec=+a.dataset.sec;logClick(PL.v.id+'@'+sec);play(PL.v,sec)});
 
+
+// ---------- short clips from the Clips channel ----------
+// Clips live in their own file and their own box, so a clip never shows up as a duplicate
+// of the full video it was cut from. clips.json: [{id,t,sec?,d?,sh?}], clips_tr.json: like transcripts.json.
+let CLIPS=[],CTR={},CLIPQ='';
+const CLIP_MAX=15;
+const PLAYI='<svg class="pi" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2"/><polygon points="10 8 16 12 10 16" fill="currentColor"/></svg>';
+function clipHits(q){
+  if(!CLIPS.length||!q.list.length)return [];
+  const n=q.list.length,need=n===1?1:Math.max(2,Math.ceil(n*0.6));
+  const out=[];
+  for(const c of CLIPS){
+    let sc=0,inTitle=0;
+    q.re.forEach((re,i)=>{if(re.test(c._t)){inTitle++;sc+=8*idf(q.list[i],re)}});
+    q.bre.forEach(re=>{if(re.test(c._t))sc+=25});
+    let at=null,words=[];const L=CTR[c.id];
+    if(L){
+      let best=-1,bs=0,lines=0;
+      for(let j=0;j<L.length;j++){
+        const w=q.list.filter((x,i)=>q.re[i].test(L[j][1])||(L[j+1]&&q.re[i].test(L[j+1][1])));
+        if(w.length<need)continue;lines++;
+        const s2=w.length+(q.bre.some(re=>re.test(L[j][1]))?2:0);
+        if(s2>bs){bs=s2;best=j;words=w}
+      }
+      // found only in what was said: a single word has to come up more than once
+      if(best>=0&&(inTitle>=need||n>1||lines>=2)){sc+=4*bs+Math.min(lines,5);at=L[best][0]}
+    }
+    if(inTitle<need&&at===null)continue;
+    out.push({c,sc,at:inTitle>=need&&at!==null&&at<10?null:at,words});
+  }
+  return out.sort((a,b)=>b.sc-a.sc);
+}
+function clipRow(h,q){
+  const c=h.c,at=h.at!==null&&h.at>=10?h.at:null,start=at===null?0:Math.max(0,at-2);
+  const meta=[c.sh?'Short':'Clip',c.sec?fmt(c.sec):'',c.d?mon(c.d):''].filter(Boolean).join(' · ');
+  const said=at===null?'':`<span class="at" style="display:block">Mentions <b>${esc(h.words.join(' '))}</b> around ${fmt(at)}</span>`;
+  return `<a class="les" href="https://www.youtube.com/watch?v=${esc(c.id)}${start?`&amp;t=${start}s`:''}" target="_blank" rel="noopener" data-clip="${esc(c.id)}" data-sec="${at===null?0:at}"><span class="lthumb"><img src="https://i.ytimg.com/vi/${esc(c.id)}/mqdefault.jpg" alt="" loading="lazy" onerror="this.remove()"></span><span><span class="crs" style="display:block">${meta}</span><span class="ln" style="display:block">${hl(c.t,q)}</span>${said}</span></a>`;
+}
+function clipBlock(raw,q,all){
+  const hits=clipHits(q);if(!hits.length)return '';
+  CLIPQ=raw;const show=all?hits.slice(0,CLIP_MAX):hits.slice(0,3);
+  const rest=Math.min(hits.length,CLIP_MAX)-show.length;
+  const more=rest>0?`<button class="memmore clipmore" type="button">${hits.length<=CLIP_MAX?`See all ${hits.length} clips`:`See ${rest} more clips`}</button>`:'';
+  return `<div class="mem clp"><h3>${PLAYI}Short clips on “${esc(raw.trim())}”</h3>`+show.map(h=>clipRow(h,q)).join('')+more+`</div>`;
+}
+function clipVideo(id){const c=CLIPS.find(x=>x.id===id);return c?{id:c.id,t:c.t,km:[],_km:[]}:null}
 
 // ---------- members-only course lessons (hashed index, no course text in this file) ----------
 let MEM=null;
@@ -349,7 +399,9 @@ $('status').addEventListener('click',e=>{const b=e.target.closest('.sugg');if(b)
 $('f').addEventListener('submit',e=>{e.preventDefault();openSet.clear();shown=25;run()});
 $('sort').addEventListener('change',()=>{shown=25;run()});
 let tmr;$('q').addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(()=>{openSet.clear();shown=25;run()},200)});
-$('res').addEventListener('click',e=>{const mm=e.target.closest('.memmore');if(mm){mm.closest('.mem').outerHTML=memberBlock(MEMQ,true);return}const ml=e.target.closest('a[data-lesson]');if(ml){if(pendingLog){clearTimeout(logT);pendingLog()}logClick('LESSON:'+ml.dataset.lesson);flushLog()}const a=e.target.closest('a[href*="youtube.com/watch"]');if(a){if(pendingLog){clearTimeout(logT);pendingLog()}const m=a.href.match(/v=([^&]+)(?:&t=(\d+)s)?/);if(m)logClick(m[1]+'@'+(m[2]||0));
+$('res').addEventListener('click',e=>{const cm=e.target.closest('.clipmore');if(cm){cm.closest('.clp').outerHTML=clipBlock(CLIPQ,lastQ,true);return}
+  const ca=e.target.closest('a[data-clip]');if(ca){if(pendingLog){clearTimeout(logT);pendingLog()}const sec=+ca.dataset.sec||0;logClick('CLIP:'+ca.dataset.clip+'@'+sec);flushLog();const v=clipVideo(ca.dataset.clip);if(v&&!(e.metaKey||e.ctrlKey||e.shiftKey||e.button)){e.preventDefault();play(v,sec)}return}
+  const mm=e.target.closest('.memmore');if(mm){mm.closest('.mem').outerHTML=memberBlock(MEMQ,true);return}const ml=e.target.closest('a[data-lesson]');if(ml){if(pendingLog){clearTimeout(logT);pendingLog()}logClick('LESSON:'+ml.dataset.lesson);flushLog()}const a=e.target.closest('a[href*="youtube.com/watch"]');if(a){if(pendingLog){clearTimeout(logT);pendingLog()}const m=a.href.match(/v=([^&]+)(?:&t=(\d+)s)?/);if(m)logClick(m[1]+'@'+(m[2]||0));
     if(m&&!(e.metaKey||e.ctrlKey||e.shiftKey||e.button)){const v=DATA.find(x=>x.id===m[1]);if(v){e.preventDefault();play(v,(+m[2]||0)+(m[2]?2:0));return}}}
   if(e.target.closest('#request')){clearTimeout(logT);pendingLog=null;logSearch($('q').value,0,0,'');logClick('REQUEST');flushLog();e.target.closest('.empty').innerHTML='Thanks. Your request was noted and helps decide what Kyle covers next. Members can also ask in <a href="https://community.audiouniversityonline.com/c/conversations" target="_top">Conversations</a>.';return}
   if(e.target.closest('#moreres')){shown+=25;run();return}const b=e.target.closest('.more');if(b){openSet.add(b.dataset.id);run()}});
@@ -359,6 +411,7 @@ Promise.all([fetch('data.json').then(r=>r.json()),fetch('syn.json').then(r=>r.js
   SYN=s;DATA=d.map(v=>({...v,_t:v.t.toLowerCase(),_tp:v.tp.join('; ').toLowerCase(),_g:v.g.join('; ').toLowerCase(),_s:v.s.toLowerCase(),_km:v.km.map(k=>k[1].toLowerCase())})).map(v=>({...v,_all:[v._t,v._tp,v._g,v._s,v._km.join(' ')].join(' ')}));
   buildVocab();run();
   fetch('transcripts.json').then(r=>r.json()).then(t=>{TR=t;DATA.forEach(v=>delete v._tr);buildVocab();if($('q').value.trim())run()}).catch(()=>{});
+  Promise.all([fetch('clips.json').then(r=>r.ok?r.json():[]),fetch('clips_tr.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]).then(([c,t])=>{CLIPS=c.map(x=>({...x,_t:x.t.toLowerCase()}));CTR=t;buildVocab();if($('q').value.trim())run()}).catch(()=>{});
 }).catch(()=>{$('res').innerHTML='<div class="empty">The video library could not load. Refresh the page to try again.</div>'});
 }
 </script>

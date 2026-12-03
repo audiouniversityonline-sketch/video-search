@@ -3,6 +3,8 @@
 Usage: python3 tools/build_transcripts.py TRANSCRIPT_DIR [data.json] [syn.json]
        python3 tools/build_transcripts.py --missing [data.json]   (print video ids in data.json
                                                                    that transcripts.json lacks)
+       python3 tools/build_transcripts.py --clips CLIP_TRANSCRIPT_DIR   (clips.json -> clips_tr.json)
+       python3 tools/build_transcripts.py --clips --missing          (clip ids clips_tr.json lacks)
 
 If transcripts.json already exists, its entries are kept and the .md files in
 TRANSCRIPT_DIR are added or replace them, so a weekly update only needs the new videos.
@@ -42,14 +44,14 @@ def to_seconds(stamp):
     return total
 
 
-def build(src, data_path='data.json', syn_path='syn.json'):
+def build(src, data_path='data.json', syn_path='syn.json', out_path='transcripts.json'):
     keep = {v['id'] for v in json.load(open(data_path))}
     syn = json.load(open(syn_path)) if os.path.exists(syn_path) else {}
     syn_res = [(re.compile(r'(^|[^a-z0-9])' + re.escape(k) + r'(?=$|[^a-z0-9])'), v)
                for k, v in sorted(syn.items(), key=lambda kv: -len(kv[0]))]
     out = {}
-    if os.path.exists('transcripts.json'):
-        out = {k: v for k, v in json.load(open('transcripts.json')).items() if k in keep}
+    if os.path.exists(out_path):
+        out = {k: v for k, v in json.load(open(out_path)).items() if k in keep}
     for path in glob.glob(os.path.join(src, '*.md')):
         text = open(path, encoding='utf-8', errors='replace').read()
         m = re.search(r'video_id:\s*(\S+)', text)
@@ -74,13 +76,19 @@ def build(src, data_path='data.json', syn_path='syn.json'):
                 lines.append([sec, ' '.join(toks)])
         if lines:
             out[vid] = lines
-    json.dump(out, open('transcripts.json', 'w'), ensure_ascii=False, separators=(',', ':'))
+    json.dump(out, open(out_path, 'w'), ensure_ascii=False, separators=(',', ':'))
     n = sum(len(v) for v in out.values())
-    print(f'{len(out)} videos, {n} caption lines, {os.path.getsize("transcripts.json")//1024} KB')
+    print(f'{len(out)} videos, {n} caption lines, {os.path.getsize(out_path)//1024} KB')
 
 
 if __name__ == '__main__':
-    if sys.argv[1] == '--missing':
+    if sys.argv[1] == '--clips':
+        if len(sys.argv) > 2 and sys.argv[2] == '--missing':
+            have = json.load(open('clips_tr.json')) if os.path.exists('clips_tr.json') else {}
+            print('\n'.join(c['id'] for c in json.load(open('clips.json')) if c['id'] not in have))
+        else:
+            build(sys.argv[2], 'clips.json', 'syn.json', 'clips_tr.json')
+    elif sys.argv[1] == '--missing':
         data = json.load(open(sys.argv[2] if len(sys.argv) > 2 else 'data.json'))
         have = json.load(open('transcripts.json')) if os.path.exists('transcripts.json') else {}
         print('\n'.join(v['id'] for v in data if v['id'] not in have))
