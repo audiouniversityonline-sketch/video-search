@@ -116,6 +116,10 @@ mark{background:light-dark(#b9ffdc,#0f4a2d);color:inherit;border-radius:3px;padd
 const POP=['gain staging','feedback','acoustic treatment','monitor mix','wireless microphones','audio interface setup','compression','phase','phantom power','subwoofer'];
 const STOP=new Set('a an and are at be best by can do does for from get good how i in into is it make my need of on or set should the to up use using video what when where which why with you your vs versus'.split(' '));
 const ALIAS={mic:'microphone',mics:'microphones',iem:'in-ear',iems:'in-ear',eq:'eq',hum:'ground loop',buzz:'ground loop',sub:'subwoofer',subs:'subwoofer',reverb:'reverb',verb:'reverb',interface:'audio interface',preamp:'preamp',daw:'daw',comp:'compression',compressor:'compression',wedge:'monitor',wedges:'monitor',pa:'pa system',acoustic:'acoustic',panels:'acoustic panel',latency:'latency',headphone:'headphones',cables:'cable',xlr:'xlr'};
+// Words that describe what someone wants done, not the topic. Dropped from a search when a topic word is left.
+const SOFT=new Set('stop stops stopping fix fixes fixing avoid avoiding reduce reducing prevent preventing eliminate eliminating rid solve solving tips tip help'.split(' '));
+// Terms written both joined and apart in the library ("livestream", "live stream"). Each becomes one term that matches either way.
+const COMPOUND=[['live','stream'],['sound','check'],['high','pass'],['low','pass'],['high','cut'],['low','cut'],['mid','range'],['multi','track'],['multi','band'],['multi','channel'],['loop','back'],['play','back'],['pre','fader'],['post','fader'],['super','cardioid'],['hyper','cardioid'],['ear','plug'],['off','axis'],['on','axis'],['pedal','board'],['side','chain'],['roll','off'],['voice','over'],['back','line'],['plug','in'],['sound','wave'],['near','field'],['mid','field'],['side','wall']].map(([a,b])=>[new RegExp('(^|[^a-z0-9])'+a+'[ -]?'+b+'(?=(s|es)?($|[^a-z0-9]))','g'),'$1'+a+'-'+b]);
 let DATA=[],SYN={},TR={};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -125,16 +129,28 @@ function terms(q){
   let s=q.toLowerCase().replace(/[“”"]/g,' ').trim();
   for(const [k,v] of Object.entries(SYN)){if(!s.includes(k)||s.includes(v))continue;
     const r=new RegExp('(^|[^a-z0-9])'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=$|[^a-z0-9])','g');s=s.replace(r,'$1'+v)}
-  const words=s.split(/[^a-z0-9'.\-+/]+/).filter(w=>w&&!STOP.has(w));
+  for(const [r,c] of COMPOUND)s=s.replace(r,c);
+  let words=s.split(/[^a-z0-9'.\-+/]+/).filter(w=>w&&!STOP.has(w));
+  if(words.some(w=>!SOFT.has(w)))words=words.filter(w=>!SOFT.has(w));
   const out=new Set(words);
-  words.forEach(w=>{if(ALIAS[w])out.add(ALIAS[w])});
+  words.forEach(w=>{const a=ALIAS[w]||ALIAS[base(w)[0]];if(a)out.add(a)});
   const bi=[];for(let i=0;i<words.length-1;i++)bi.push(words[i]+' '+words[i+1]);
   const list=[...out];
   return {phrase:s,list,bi,re:list.map(w=>wre(w)),bre:bi.map(b=>wre(b))};
 }
 const RC={};
-function stem(w){if(w.length>5&&/[a-z]ing$/.test(w))return w.slice(0,-3);if(w.length>4&&/[a-z]ed$/.test(w))return w.slice(0,-2);return w}
-function wre(w){if(RC[w])return RC[w];const b=stem(w);const body=b.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/[- ]/g,'[ -]?');const suf=b===w?'(s|es)?':'(s|es|e|ed|ing)?';return RC[w]=new RegExp('(^|[^a-z0-9])'+body+suf+'(?=$|[^a-z0-9])')}
+// [stem, endings it may take]: a plural also finds the singular, and the singular the plural.
+function base(w){
+  if(w.length>5&&/[a-z]ing$/.test(w))return [w.slice(0,-3),'(s|es|e|ed|ing)?'];
+  if(w.length>4&&/[a-z]ed$/.test(w))return [w.slice(0,-2),'(s|es|e|ed|ing)?'];
+  if(w.length>4&&/ies$/.test(w))return [w.slice(0,-3),'(y|ies)'];
+  if(w.length>3&&/[^aeiou]y$/.test(w))return [w.slice(0,-1),'(y|ies)'];
+  if(w.length>4&&/(x|ch|sh|ss)es$/.test(w))return [w.slice(0,-2),'(es)?'];
+  if(w.length>3&&/[^s]s$/.test(w)&&!/(us|is|ics)$/.test(w))return [w.slice(0,-1),'(s|es)?'];
+  return [w,'(s|es)?'];
+}
+const body=b=>b.replace(/[.*+?^${}()|[\]\\]/g,'\\$&').replace(/[- ]/g,'[ -]?');
+function wre(w){if(RC[w])return RC[w];const [b,suf]=base(w);return RC[w]=new RegExp('(^|[^a-z0-9])'+body(b)+suf+'(?=$|[^a-z0-9])')}
 let IDF={};
 function idf(w,re){if(IDF[w]==null){const df=DATA.filter(v=>re.test(v._all)).length;IDF[w]=Math.log((DATA.length+1)/(df+1))+0.2}return IDF[w]}
 function trHits(v,q){
@@ -188,7 +204,7 @@ function bestLines(v,q,max){
   return pick;
 }
 function kmHit(v,i,q){const t=v._km[i];if(q.bre.some(re=>re.test(t)))return true;const n=q.list.length,got=q.re.filter(re=>re.test(t)).length;return n<=1?got>0:got>=Math.max(2,Math.ceil(n*0.6))}
-function hl(text,q){let h=esc(text);for(const w of q.list.filter(w=>w.length>2).sort((a,b)=>b.length-a.length)){const r=new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig');h=h.replace(r,'<mark>$1</mark>')}return h}
+function hl(text,q){let h=esc(text);for(const w of q.list.filter(w=>w.length>2).sort((a,b)=>b.length-a.length)){const [b,suf]=base(w);const r=new RegExp('(?<![a-z0-9])('+body(b)+suf+')(?![a-z0-9])','ig');h=h.replace(r,'<mark>$1</mark>')}return h}
 function section(v,sec){let d='';for(const k of v.km){if(k[0]<=sec+5)d=k[1];else break}return d}
 function moments(v,q){
   if(!q.list.length)return [];
@@ -245,7 +261,11 @@ function dist(a,b,max){if(Math.abs(a.length-b.length)>max)return max+1;let pp=nu
     if(pp&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c=Math.min(c,pp[j-2]+1);cur[j]=c;lo=Math.min(lo,c)}if(lo>max)return max+1;pp=prev;prev=cur}return prev[b.length]}
 function correct(raw){
   const words=raw.toLowerCase().replace(/[“”"]/g,' ').split(/\s+/).filter(Boolean);let changed=false;
-  const out=words.map(w=>{if(STOP.has(w)||w.length<4||VOCAB.has(w)||/\d/.test(w))return w;
+  // a word seen once or twice is likely a caption slip ("rever"), so it still gets corrected
+  const out=words.map(w=>{if(STOP.has(w)||w.length<4||(VOCAB.get(w)||0)>=3||/\d/.test(w))return w;
+    // a word still being typed ("rever"): finish it with the most common library word that starts with it
+    let pre=null,pc=0;for(const [t,c] of VOCAB)if(c>pc&&t.length<=w.length+6&&t.startsWith(w)){pre=t;pc=c}
+    if(pre&&pc>=5){changed=true;return SYN[pre]||pre}
     const max=w.length<=5?1:2;let best=null,bd=max+1,bc=0;
     for(const [t,c] of VOCAB){const d=dist(w,t,max)+(t[0]!==w[0]?0.5:0);if(d<bd||(d===bd&&c>bc)){best=t;bd=d;bc=c}}
     if(best&&bd<=max){changed=true;return SYN[best]||best}return w});
@@ -267,7 +287,7 @@ function run(){
   const so=$('sort').value;
   list.sort(so==='new'?(a,b)=>b.v.d.localeCompare(a.v.d):so==='views'?(a,b)=>b.v.v-a.v.v:(a,b)=>b.s-a.s);
   const total=list.length;list=list.slice(0,shown);
-  const mb=q.list.length?memberBlock(raw)+clipBlock(raw,q):'';
+  const mb=q.list.length?memberBlock(fixed||raw)+clipBlock(fixed||raw,q):'';
   $('res').innerHTML=list.length?list.map((x,i)=>(i===Math.min(3,list.length)-1&&mb?card(x.v,q,openSet.has(x.v.id))+mb:card(x.v,q,openSet.has(x.v.id)))).join('')+(total>shown?`<button class="more all" id="moreres">Show ${Math.min(25,total-shown)} more videos (${total-shown} left)</button>`:''):mb+`<div class="empty">No videos match “${esc(raw)}” yet. Try a broader word, like “monitor” instead of “wedge mix”, or pick a popular topic above.<div style="margin-top:12px"><button type="button" class="more" id="request">Request a video on this topic</button></div></div>`;
 }
 
@@ -357,11 +377,14 @@ function mtokens(raw){
   let s=' '+raw.toLowerCase()+' ';for(const [r,c] of MSYN)s=s.replace(r,(m,a)=>a+c);
   return (s.match(/[a-z0-9][a-z0-9'+\-]*[a-z0-9+]|[a-z0-9]/g)||[]).map(t=>t.replace(/^[.'-]+|[.'-]+$/g,'')).filter(t=>t&&!MSTOP.has(t)).map(mstem);
 }
+const MSOFT=new Set([...SOFT].map(mstem));
 const TITLE_H=new Map();
 function hashesOf(key,text){let h=TITLE_H.get(key);if(!h){h=new Set(mtokens(text).map(fnv));TITLE_H.set(key,h)}return h}
 function memberHits(raw){
   if(!MEM||!raw.trim())return [];
-  const T=[...new Set(mtokens(raw))];if(!T.length)return [];
+  // same rules as video search: "livestream" also finds "live stream", and "stop", "fix" and the like are dropped
+  let s=raw.toLowerCase();for(const [r,c] of COMPOUND)s=s.replace(r,c.replace('-',' '));
+  let T=[...new Set(mtokens(s))];const core=T.filter(t=>!MSOFT.has(t));if(core.length)T=core;if(!T.length)return [];
   const th=T.map(fnv),bh=T.slice(1).map((t,i)=>fnv(T[i]+' '+t));
   const out=[];
   for(const L of MEM.lessons){
