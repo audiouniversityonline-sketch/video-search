@@ -149,11 +149,11 @@
       "id": "home-studio-checklist",
       "title": "Home Studio Checklist",
       "kind": "Checklist",
-      "note": "The gear a home studio needs, from the computer and interface to mics, monitors and the room.",
+      "note": "What to get for recording at home, with or without a computer, and how to make your first recording.",
       "circle": "https://community.audiouniversityonline.com/c/resources/home-studio-checklist",
       "signup": "https://audiouniversityonline.com/home-studio-checklist/",
-      "main": ["home studio", "home recording", "studio setup", "studio gear", "recording setup", "recording equipment", "audio interface", "beginner studio", "bedroom studio"],
-      "also": ["daw", "midi controller", "midi keyboard", "recording studio", "virtual instruments", "checklist"]
+      "main": ["home studio", "home recording", "studio setup", "studio gear", "recording setup", "recording equipment", "audio interface", "beginner studio", "bedroom studio", "digital recorder", "multi track recorder", "portable recorder", "recording without computer", "recording phone", "usb microphone", "first recording"],
+      "also": ["daw", "midi controller", "midi keyboard", "recording studio", "virtual instruments", "checklist", "recorder", "podcast setup", "podcast equipment", "recording computer", "studio monitor"]
     },
     {
       "id": "download-multitracks",
