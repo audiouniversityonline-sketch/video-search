@@ -11,6 +11,7 @@ Embedded in Circle with `circle-embed-snippet.html` (Custom HTML block).
 - `syn.json`: caption misspelling map (variant to canonical) so "Newman" finds Neumann.
 - `clips.json`: one record per video or Short on the Clips channel (@audiouniversityclips): id, title, length, date when known, Short flag. Shown in their own "Short clips" box so a clip never duplicates the full video it came from.
 - `clips_tr.json`: clip transcripts in the same form as `transcripts.json`. Empty until clip captions are added.
+- `guides.json`: the free guides, checklists and tools from the Circle Resources space, with the topics each one covers. Shown in their own "Free resources" box under the third video. Cover pictures are in `assets/guides/`.
 - `build_data.py`: rebuilds `data.json` and `syn.json` from the index sheet export and the caption glossary.
 
 ## Where the data comes from
@@ -42,3 +43,17 @@ Clip search uses titles until transcripts are added. GitHub's machines can list 
     python3 tools/build_transcripts.py --clips CLIP_TRANSCRIPT_DIR
 
 and commit `clips_tr.json`.
+
+## Free resources
+
+`guides.json` holds one entry per free guide, checklist or tool. To add one:
+
+1. Copy an existing entry and change `id`, `title`, `kind`, `note` (one short line on what's inside) and `circle` (the resource's page in the Circle Resources space).
+2. List the searches it should answer. A `main` topic counts in any search that names it: "eq" matches "eq settings for vocals". An `also` topic counts only when it makes up more than half of the search, so "microphone" doesn't match "wireless microphones". Plurals and -ing forms match on their own. List only topics the resource really covers.
+3. Save its cover as `assets/guides/<id>.jpg`, 480 x 270.
+
+A search shows the two best matches, with a button for the rest. A search that matches nothing shows no box. Clicks are logged as `GUIDE:<id>`.
+
+`links` at the top of the file sets where every resource opens: `circle` is its page in Circle, which opens without signing in. `signup` is the email sign-up page on audiouniversityonline.com for the ones that have one, and Circle for the rest.
+
+Only list what is live in the Resources space. Members-only resources stay out.

@@ -1,0 +1,177 @@
+{
+  "links": "circle",
+  "guides": [
+    {
+      "id": "microphone-handbook",
+      "title": "Microphone Handbook",
+      "kind": "Guide",
+      "note": "Mic types, polar patterns, mic placement and 27 well-known mics.",
+      "circle": "https://community.audiouniversityonline.com/c/resources/iconic-microphones-guide",
+      "main": ["phantom power", "polar pattern", "microphone types", "microphone placement", "microphone technique", "condenser microphone", "dynamic microphone", "ribbon microphone", "large diaphragm", "small diaphragm", "proximity effect", "mid side", "spaced pair", "stereo recording", "stereo microphone", "xy", "ortf", "blumlein", "decca tree", "3:1 rule", "shotgun microphone", "recording acoustic guitar", "recording vocals", "recording drums", "recording piano", "recording guitar amp", "drum microphone", "kick drum microphone", "snare drum microphone", "recording guitar"],
+      "also": ["microphone", "condenser", "ribbon", "cardioid", "super cardioid", "hyper cardioid", "omnidirectional", "figure 8", "diaphragm", "room microphone", "vocal microphone", "overhead microphone", "drum overhead", "kick microphone", "snare microphone", "guitar microphone", "bass amp", "acoustic guitar", "piano microphone", "choir microphone", "pop filter", "plosives", "sibilance", "gain staging", "gain", "preamp", "phase", "comb filtering", "self noise", "sm 57", "sm 58", "sm 7b", "sm 7", "re 20", "md 421", "md 441", "u 47", "u 67", "u 87", "c 414", "c 12", "km 84", "tlm 103", "mkh 416", "r 121", "coles 4038", "rca 44", "c 800g", "podcast microphone", "guitar amp"]
+    },
+    {
+      "id": "soundcheck-checklist",
+      "title": "Sound Check Checklist",
+      "kind": "Checklist",
+      "note": "PA setup, line check, gain, monitors and what to do when something goes wrong.",
+      "circle": "https://community.audiouniversityonline.com/c/resources/soundcheck-checklist",
+      "signup": "https://audiouniversityonline.com/soundcheck-checklist/",
+      "main": ["sound check", "line check", "gain staging", "live sound", "feedback", "ring out", "ringing out", "pa setup", "pa system", "monitor mix", "no sound", "hum", "buzz", "ground loop"],
+      "also": ["gain", "phantom power", "pfl", "pre fader", "aux send", "monitor sends", "stage monitor", "distortion", "foh", "front of house", "church sound", "mixing console", "checklist", "clipping", "gain structure"]
+    },
+    {
+      "id": "troubleshooting-lab",
+      "title": "Troubleshooting Lab",
+      "kind": "Practice tool",
+      "note": "Practice live sound problems on a virtual console and stage. Needs a computer.",
+      "circle": "https://community.audiouniversityonline.com/c/resources/troubleshooting-lab",
+      "main": ["troubleshooting", "live sound", "feedback", "signal flow", "no sound"],
+      "also": ["mixing console", "mixer", "digital mixer", "stage monitor", "monitor mix", "routing", "church sound", "front of house", "foh", "aux send"]
+    },
+    {
+      "id": "speaker-placement-guide",
+      "title": "Speaker Placement Guide",
+      "kind": "Guide",
+      "note": "Where to put studio monitors, subwoofers, surround speakers and PA speakers.",
+      "circle": "https://community.audiouniversityonline.com/c/resources/speaker-placement-guide",
+      "signup": "https://audiouniversityonline.com/speaker-placement-guide/",
+      "main": ["speaker placement", "monitor placement", "speaker position", "speaker setup", "subwoofer", "subwoofer placement", "subwoofer crossover", "studio monitor", "surround sound", "dolby atmos", "atmos", "speaker boundary interference", "sbir", "first reflection", "listening position", "sweet spot", "speaker delay", "speaker height", "toe in", "equilateral triangle"],
+      "also": ["speaker", "monitor speaker", "near field", "surround", "immersive", "room acoustics", "acoustic treatment", "room modes", "early reflections", "polarity", "crossover", "pa speaker", "pa system", "5.1", "7.1"]
+    },
+    {
+      "id": "speaker-specifications-guide",
+      "title": "Speaker Specifications Guide",
+      "kind": "Guide",
+      "note": "How to read a spec sheet: frequency response, sensitivity, power, impedance and coverage.",
+      "circle": "https://community.audiouniversityonline.com/c/resources/speaker-specs-guide",
+      "signup": "https://audiouniversityonline.com/speaker-specs-guide/",
+      "main": ["speaker specs", "speaker specifications", "spec sheet", "speaker impedance", "speaker ohms", "impedance", "ohms", "speaker sensitivity", "power handling", "speaker watts", "watts", "max spl", "speaker frequency response", "speaker amplifier", "power amplifier", "amplifier power", "passive speaker", "powered speaker", "active speaker", "speaker coverage", "dispersion", "crossover"],
+      "also": ["speaker", "studio monitor", "pa speaker", "sensitivity", "frequency response", "spl", "amplifier", "tweeter", "woofer", "inverse square law", "decibels"]
+    },
+    {
+      "id": "speaker-visualizer",
+      "title": "Speaker Visualizer",
+      "kind": "Interactive tool",
+      "note": "See how drivers, speaker boxes, ports and DSP change the sound.",
+      "circle": "https://community.audiouniversityonline.com/c/resources/speaker-visualizer",
+      "main": ["how speakers work", "speaker design", "speaker cabinet", "speaker enclosure", "speaker box", "speaker port", "ported speaker", "sealed speaker", "ported subwoofer", "port tuning", "bass reflex", "speaker excursion", "excursion", "hofmann iron law", "hoffman iron law", "port noise", "speaker driver", "sealed ported"],
+      "also": ["speaker", "sealed", "ported", "woofer", "sbir", "frequency response"]
+    },
+    {
+      "id": "monitoring-visualizer",
+      "title": "Monitoring Visualizer",
+      "kind": "Interactive tool",
+      "note": "See how speaker position, reflections, room modes and absorption change what you hear.",
+      "circle": "https://community.audiouniversityonline.com/c/resources/monitoring-visualizer",
+      "main": ["room modes", "standing waves", "bass trap", "acoustic treatment", "room acoustics", "room treatment", "treat room", "comb filtering", "acoustic reflections", "early reflections", "listening position", "absorption", "waterfall plot", "room decay", "room resonance"],
+      "also": ["studio monitor", "monitor placement", "speaker placement", "sweet spot", "first reflection", "acoustics", "acoustic panel", "reflections", "speaker distance"]
+    },
+    {
+      "id": "acoustic-panel-blueprint",
+      "title": "Acoustic Panel Blueprint",
+      "kind": "Guide",
+      "note": "Tools, materials and steps for building your own acoustic panels.",
+      "circle": "https://community.audiouniversityonline.com/c/resources/acoustic-panel-blueprint",
+      "signup": "https://audiouniversityonline.com/acoustic-panel-blueprint/",
+      "main": ["acoustic panel", "diy panel", "building panel", "sound panel", "acoustic treatment", "room treatment", "treat room", "rockwool", "sound absorption"],
+      "also": ["absorption", "room acoustics", "acoustic foam", "mineral wool", "ceiling cloud"]
+    },
+    {
+      "id": "headphone-mixing-guide",
+      "title": "Headphone Mixing Guide",
+      "kind": "Guide",
+      "note": "Choosing headphones, setting your level, panning, reference tracks and checking on speakers.",
+      "circle": "https://community.audiouniversityonline.com/c/resources/headphone-mixing-guide",
+      "signup": "https://audiouniversityonline.com/headphone-mixing-guide/",
+      "main": ["headphone", "headphone mixing", "mix on headphones", "headphone amp", "headphone impedance", "open back", "closed back", "crossfeed", "harman curve", "harman target", "virtual monitoring"],
+      "also": ["reference track", "equal loudness", "fletcher munson", "listening level", "hearing protection", "hearing loss", "hearing safety", "correlation meter", "slate vsx", "vsx", "waves nx", "soundid reference", "realphones"]
+    },
+    {
+      "id": "eq-user-guide",
+      "title": "EQ User Guide",
+      "kind": "Guide",
+      "note": "Frequency, gain and Q, plus what each type of filter does.",
+      "circle": "https://community.audiouniversityonline.com/c/resources/eq-user-guide-75fb66",
+      "signup": "https://audiouniversityonline.com/eq-user-guide/",
+      "main": ["eq", "equalizer", "equalization", "parametric", "high pass", "low pass", "high cut", "low cut", "shelf filter", "bell filter", "notch filter", "q factor"],
+      "also": ["filter slope", "eq plugin", "subtractive eq", "graphic eq", "eq vocals", "eq guitar", "eq acoustic guitar", "eq bass", "eq kick", "eq snare", "eq drums", "eq piano"]
+    },
+    {
+      "id": "instrument-frequency-range-guide",
+      "title": "Instrument Frequency Range Guide",
+      "kind": "Guide",
+      "note": "Where vocals, guitars, bass, piano and drums sit from low to high frequencies.",
+      "circle": "https://community.audiouniversityonline.com/c/resources/instrument-frequency-range-guide",
+      "signup": "https://audiouniversityonline.com/instrument-frequency-guide/",
+      "main": ["frequency range", "instrument frequency", "frequency chart", "frequency spectrum", "harmonics", "fundamental frequency", "overtones", "eq vocals", "eq guitar", "eq acoustic guitar", "eq bass", "eq kick", "eq snare", "eq drums", "eq piano", "eq cheat sheet"],
+      "also": ["frequency", "vocal eq", "mid range", "low end", "vocals", "guitar", "acoustic guitar", "electric guitar", "bass guitar", "kick drum", "snare", "cymbals", "piano"]
+    },
+    {
+      "id": "ear-training-lab",
+      "title": "Ear Training Lab (Free Version)",
+      "kind": "Practice tool",
+      "note": "Practice naming frequencies by ear.",
+      "circle": "https://community.audiouniversityonline.com/c/resources/ear-training-lab",
+      "main": ["ear training", "train your ears", "critical listening", "identify frequencies", "frequency quiz", "golden ears"],
+      "also": ["frequency", "listening skills", "eq practice"]
+    },
+    {
+      "id": "ear-training-guide",
+      "title": "Ear Training Guide",
+      "kind": "Guide",
+      "note": "How to recognize frequencies from 63 Hz to 16 kHz by ear.",
+      "circle": "https://community.audiouniversityonline.com/c/resources/ear-training-guide-2c9f33",
+      "signup": "https://audiouniversityonline.com/ear-training-guide/",
+      "main": ["ear training", "train your ears", "critical listening", "identify frequencies", "vowel sounds", "golden ears"],
+      "also": ["frequency", "pink noise", "listening skills"]
+    },
+    {
+      "id": "cables-and-connectors-guide",
+      "title": "Cables and Connectors Guide",
+      "kind": "Guide",
+      "note": "XLR, TRS, TS, RCA and speakON, and when to use each one.",
+      "circle": "https://community.audiouniversityonline.com/c/resources/cables-and-connectors-guide-9cf9a4",
+      "signup": "https://audiouniversityonline.com/cable-guide/",
+      "main": ["cable", "audio cable", "connector", "xlr", "trs", "trrs", "rca", "speakon", "balanced", "unbalanced", "balanced cable", "balanced audio", "di box", "direct box", "line level", "mic level", "instrument level", "speaker level", "pinout"],
+      "also": ["speaker cable", "guitar cable", "instrument cable", "patch cable", "3.5 mm", "1/4 inch", "ts", "adapter", "di"]
+    },
+    {
+      "id": "drum-tuning-guide",
+      "title": "Drum Tuning Guide",
+      "kind": "Guide",
+      "note": "Choosing and replacing heads, matching pitch at each rod, snare, kick and damping.",
+      "circle": "https://community.audiouniversityonline.com/c/resources/drum-tuning-guide",
+      "main": ["drum tuning", "tuning drums", "tuning snare", "tuning kick", "tuning toms", "drum heads", "drum head", "snare buzz", "drum damping", "drum dampening", "snare wires"],
+      "also": ["drum", "recording drums", "drum recording", "snare drum", "kick drum", "drum sound", "drum set", "toms", "snare"]
+    },
+    {
+      "id": "home-studio-checklist",
+      "title": "Home Studio Checklist",
+      "kind": "Checklist",
+      "note": "The gear a home studio needs, from the computer and interface to mics, monitors and the room.",
+      "circle": "https://community.audiouniversityonline.com/c/resources/home-studio-checklist",
+      "signup": "https://audiouniversityonline.com/home-studio-checklist/",
+      "main": ["home studio", "home recording", "studio setup", "studio gear", "recording setup", "recording equipment", "audio interface", "beginner studio", "bedroom studio"],
+      "also": ["daw", "midi controller", "midi keyboard", "recording studio", "virtual instruments", "checklist"]
+    },
+    {
+      "id": "download-multitracks",
+      "title": "Download Multitracks",
+      "kind": "Practice tracks",
+      "note": "Links to free multitrack recordings you can use to practice mixing.",
+      "circle": "https://community.audiouniversityonline.com/c/resources/download-multitracks",
+      "main": ["multi track", "practice mixing", "mixing practice", "stems", "free tracks", "practice tracks"],
+      "also": ["learn mixing", "start mixing", "mixing beginners"]
+    },
+    {
+      "id": "audio-university-exam",
+      "title": "Audio University Exam",
+      "kind": "Quiz",
+      "note": "A 27-question quiz on audio.",
+      "circle": "https://community.audiouniversityonline.com/c/resources/audio-university-exam",
+      "main": ["exam", "audio quiz", "audio test", "test your knowledge"],
+      "also": ["quiz"]
+    }
+  ]
+}
