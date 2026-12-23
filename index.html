@@ -136,7 +136,7 @@ function terms(q){
   words.forEach(w=>{const a=ALIAS[w]||ALIAS[base(w)[0]];if(a)out.add(a)});
   const bi=[];for(let i=0;i<words.length-1;i++)bi.push(words[i]+' '+words[i+1]);
   const list=[...out];
-  return {phrase:s,list,bi,re:list.map(w=>wre(w)),bre:bi.map(b=>wre(b))};
+  return {phrase:s,words,list,bi,re:list.map(w=>wre(w)),bre:bi.map(b=>wre(b))};
 }
 const RC={};
 // [stem, endings it may take]: a plural also finds the singular, and the singular the plural.
@@ -287,7 +287,7 @@ function run(){
   const so=$('sort').value;
   list.sort(so==='new'?(a,b)=>b.v.d.localeCompare(a.v.d):so==='views'?(a,b)=>b.v.v-a.v.v:(a,b)=>b.s-a.s);
   const total=list.length;list=list.slice(0,shown);
-  const mb=q.list.length?memberBlock(fixed||raw)+clipBlock(fixed||raw,q):'';
+  const mb=q.list.length?guideBlock(fixed||raw,q)+memberBlock(fixed||raw)+clipBlock(fixed||raw,q):'';
   $('res').innerHTML=list.length?list.map((x,i)=>(i===Math.min(3,list.length)-1&&mb?card(x.v,q,openSet.has(x.v.id))+mb:card(x.v,q,openSet.has(x.v.id)))).join('')+(total>shown?`<button class="more all" id="moreres">Show ${Math.min(25,total-shown)} more videos (${total-shown} left)</button>`:''):mb+`<div class="empty">No videos match “${esc(raw)}” yet. Try a broader word, like “monitor” instead of “wedge mix”, or pick a popular topic above.<div style="margin-top:12px"><button type="button" class="more" id="request">Request a video on this topic</button></div></div>`;
 }
 
@@ -365,6 +365,41 @@ function clipBlock(raw,q,all){
 }
 function clipVideo(id){const c=CLIPS.find(x=>x.id===id);return c?{id:c.id,t:c.t,km:[],_km:[]}:null}
 
+// ---------- free guides, checklists and tools from the Resources space ----------
+// guides.json lists each one with the topics it covers. "main" topics count in any search that names them.
+// "also" topics count only when they are most of the search, so "wireless microphones" doesn't bring up a guide about mics.
+let GUIDES=[],GLINKS='circle',GUIDEQ='';
+const GUIDEI='<svg class="pi" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 2.5h8l5 5v14H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 12h7M9 16h7" stroke="currentColor" stroke-width="2"/></svg>';
+function guideHits(q){
+  if(!GUIDES.length||!q.words.length)return [];
+  // each search word, plus what it stands for ("subs" is also "subwoofer")
+  const Q=q.words.map(w=>[w,ALIAS[w]||ALIAS[base(w)[0]]].filter(Boolean)),flat=Q.flat();
+  const covers=t=>{
+    const whole=wre(t),parts=t.split(/[ -]/).map(wre);
+    const inPhrase=whole.test(q.phrase)||flat.some(w=>whole.test(w));
+    if(!inPhrase&&!parts.every(re=>flat.some(w=>re.test(w))))return 0;
+    const n=Q.filter(ws=>ws.some(w=>whole.test(w)||parts.some(re=>re.test(w)))).length;
+    return Math.max(n,inPhrase?1:0)/Q.length;
+  };
+  const out=[];
+  GUIDES.forEach((g,o)=>{
+    const m=Math.max(0,...g.main.map(covers)),a=Math.max(0,...g.also.map(covers).filter(c=>c>0.5));
+    const sc=Math.max(m*1.5,a);if(sc)out.push({g,o,sc});
+  });
+  out.sort((x,y)=>y.sc-x.sc||x.o-y.o);
+  return out.filter(h=>h.sc>=out[0].sc*0.6);
+}
+function guideRow({g},q){
+  const url=GLINKS==='signup'&&g.signup||g.circle;
+  return `<a class="les" href="${esc(url)}" target="_blank" rel="noopener" data-guide="${esc(g.id)}"><span class="lthumb"><img src="assets/guides/${esc(g.id)}.jpg" alt="" loading="lazy" onerror="this.remove()"></span><span><span class="crs" style="display:block">${esc(g.kind)}</span><span class="ln" style="display:block">${hl(g.title,q)}</span><span class="at" style="display:block">${esc(g.note)}</span></span></a>`;
+}
+function guideBlock(raw,q,all){
+  const hits=guideHits(q);if(!hits.length)return '';
+  GUIDEQ=raw;const show=all?hits:hits.slice(0,2);
+  const more=hits.length>show.length?`<button class="memmore guidemore" type="button">See all ${hits.length} free resources</button>`:'';
+  return `<div class="mem clp gde"><h3>${GUIDEI}Free resources on “${esc(raw.trim())}”</h3>`+show.map(h=>guideRow(h,q)).join('')+more+`</div>`;
+}
+
 // ---------- members-only course lessons (hashed index, no course text in this file) ----------
 let MEM=null;
 const MSTOP=new Set("a about above after again against all also am an and any are as at be because been before being below between both but by can could did do does doing don't down during each even every few for from further get gets getting go goes going gonna got had has have having he her here hers herself him himself his how i i'd i'll i'm i've if in into is it it's its itself just kind let let's like little lot make makes making me might more most much my myself need no nor not now of off oh ok okay on once one only or other our ours ourselves out over own pretty really right said same say says see she should so some something sort still such sure take than that that's the their theirs them themselves then there there's these they they're thing things think this those through to too um uh up us use used using very want was way we we'll we're we've well were what what's when where which while who whom why will with would yeah yes you you'd you'll you're you've your yours yourself yourselves actually basically maybe probably definitely literally".split(' '));
@@ -418,11 +453,14 @@ function memberBlock(raw,all){
   return `<div class="mem"><h3>${LOCK}Members-only lessons on “${esc(raw.trim())}”</h3>`+show.map(lessonRow).join('')+more+`</div>`;
 }
 fetch('members.json').then(r=>r.ok?r.json():null).then(m=>{if(m){MEM=m;if($('q').value.trim())run()}}).catch(()=>{});
+fetch('guides.json').then(r=>r.ok?r.json():null).then(g=>{if(g){GUIDES=g.guides;GLINKS=g.links;if($('q').value.trim())run()}}).catch(()=>{});
 $('status').addEventListener('click',e=>{const b=e.target.closest('.sugg');if(b){$('q').value=b.dataset.q;openSet.clear();shown=25;run()}});
 $('f').addEventListener('submit',e=>{e.preventDefault();openSet.clear();shown=25;run()});
 $('sort').addEventListener('change',()=>{shown=25;run()});
 let tmr;$('q').addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(()=>{openSet.clear();shown=25;run()},200)});
-$('res').addEventListener('click',e=>{const cm=e.target.closest('.clipmore');if(cm){cm.closest('.clp').outerHTML=clipBlock(CLIPQ,lastQ,true);return}
+$('res').addEventListener('click',e=>{const gm=e.target.closest('.guidemore');if(gm){gm.closest('.gde').outerHTML=guideBlock(GUIDEQ,lastQ,true);return}
+  const ga=e.target.closest('a[data-guide]');if(ga){if(pendingLog){clearTimeout(logT);pendingLog()}logClick('GUIDE:'+ga.dataset.guide);flushLog();return}
+  const cm=e.target.closest('.clipmore');if(cm){cm.closest('.clp').outerHTML=clipBlock(CLIPQ,lastQ,true);return}
   const ca=e.target.closest('a[data-clip]');if(ca){if(pendingLog){clearTimeout(logT);pendingLog()}const sec=+ca.dataset.sec||0;logClick('CLIP:'+ca.dataset.clip+'@'+sec);flushLog();const v=clipVideo(ca.dataset.clip);if(v&&!(e.metaKey||e.ctrlKey||e.shiftKey||e.button)){e.preventDefault();play(v,sec)}return}
   const mm=e.target.closest('.memmore');if(mm){mm.closest('.mem').outerHTML=memberBlock(MEMQ,true);return}const ml=e.target.closest('a[data-lesson]');if(ml){if(pendingLog){clearTimeout(logT);pendingLog()}logClick('LESSON:'+ml.dataset.lesson);flushLog()}const a=e.target.closest('a[href*="youtube.com/watch"]');if(a){if(pendingLog){clearTimeout(logT);pendingLog()}const m=a.href.match(/v=([^&]+)(?:&t=(\d+)s)?/);if(m)logClick(m[1]+'@'+(m[2]||0));
     if(m&&!(e.metaKey||e.ctrlKey||e.shiftKey||e.button)){const v=DATA.find(x=>x.id===m[1]);if(v){e.preventDefault();play(v,(+m[2]||0)+(m[2]?2:0));return}}}
