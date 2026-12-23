@@ -156,6 +156,15 @@
       "also": ["daw", "midi controller", "midi keyboard", "recording studio", "virtual instruments", "checklist", "recorder", "podcast setup", "podcast equipment", "recording computer", "studio monitor"]
     },
     {
+      "id": "live-sound-workbox-checklist",
+      "title": "Live Sound Workbox Checklist",
+      "kind": "Checklist",
+      "note": "What to pack for a show: testers, adapters, tape and tools, and how to use them to find a problem.",
+      "circle": "https://community.audiouniversityonline.com/c/resources/live-sound-workbox-checklist",
+      "main": ["workbox", "live sound workbox", "work box", "toolbox", "tool box", "tool kit", "toolkit", "live sound tools", "live sound gear", "live sound kit", "packing list", "line tester", "outlet tester", "testing outlet", "voltage tester", "multimeter", "electrical safety", "gender changer", "gaff tape", "gaffer tape", "console tape", "sniffer sender", "talkback microphone"],
+      "also": ["cable tester", "testing cables", "bad cable", "xlr adapter", "live sound", "adapter", "xlr", "snake", "di box", "troubleshooting", "no sound", "crackling", "checklist", "church sound", "phantom power", "spl meter", "batteries", "laptop audio"]
+    },
+    {
       "id": "download-multitracks",
       "title": "Download Multitracks",
       "kind": "Practice tracks",
